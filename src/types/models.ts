@@ -113,4 +113,7 @@ export interface Settings {
   weekStartsOn: 0 | 1
   motivationEnabled: boolean
   nepaliDateEnabled: boolean
+  remindersEnabled?: boolean
+  quietHoursStart?: string
+  quietHoursEnd?: string
 }

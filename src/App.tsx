@@ -7,6 +7,7 @@ import { useAppStore } from './store/appStore'
 import { RoutinePage } from './features/routine/RoutinePage'
 import { HabitsPage } from './features/habits/HabitsPage'
 import { TodosPage } from './features/todos/TodosPage'
+import { FocusPage } from './features/focus/FocusPage'
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -48,7 +49,7 @@ function App() {
           <Route path="routine" element={<RoutinePage />} />
           <Route path="habits" element={<HabitsPage />} />
           <Route path="todos" element={<TodosPage />} />
-          <Route path="focus" element={<PlaceholderPage title="Focus mode" />} />
+          <Route path="focus" element={<FocusPage />} />
           <Route path="goals" element={<PlaceholderPage title="Goals & exams" />} />
           <Route path="*" element={<TodayPage />} />
         </Route>

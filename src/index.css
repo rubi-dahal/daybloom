@@ -240,6 +240,41 @@ h1, h2, h3 { font-family: Nunito, sans-serif; }
 .todo-completed { opacity: .62; }
 .todo-completed .todo-main strong { text-decoration: line-through; }
 
+.focus-page { max-width: 1180px; }
+.focus-layout { display: grid; grid-template-columns: minmax(420px, 1.35fr) minmax(280px, .65fr); gap: 18px; }
+.focus-card { min-height: 590px; padding: 24px; display: flex; flex-direction: column; align-items: center; background: linear-gradient(145deg, color-mix(in srgb, var(--lavender) 20%, var(--surface)), var(--surface)); }
+.focus-task { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; }
+.focus-task label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.focus-task select { min-width: 0; height: 42px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); padding: 0 10px; }
+.focus-modes { margin-top: 28px; padding: 4px; border-radius: 13px; background: var(--surface-strong); display: flex; }
+.focus-modes button { height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); padding: 0 12px; font-weight: 700; }
+.focus-modes button.selected { background: var(--lavender); color: #2e2a3b; }
+.timer-ring { --progress: 0deg; width: 270px; height: 270px; margin: 32px 0 24px; border-radius: 50%; background: conic-gradient(#9b84df var(--progress), var(--surface-strong) 0); display: grid; place-items: center; position: relative; }
+.timer-ring::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: var(--surface); }
+.timer-ring > div { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.timer-ring strong { font-family: Nunito, sans-serif; font-size: 56px; line-height: 1; letter-spacing: -3px; }
+.timer-ring span { margin-top: 10px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.timer-actions { display: flex; align-items: center; gap: 14px; }
+.timer-icon { width: 44px; height: 44px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--muted); display: grid; place-items: center; }
+.timer-main { width: 58px; height: 58px; border: 0; border-radius: 19px; background: var(--lavender); color: #2e2a3b; display: grid; place-items: center; box-shadow: 0 10px 24px rgba(125,98,207,.18); }
+.focus-settings { min-height: 590px; padding: 22px; }
+.focus-settings h2 { margin: 0 0 12px; font-size: 20px; }
+.focus-settings h2:nth-of-type(2) { margin-top: 26px; }
+.focus-settings .muted { margin: 0 0 12px; font-size: 12px; }
+.reminder-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.reminder-toggle { min-height: 42px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-strong); color: var(--text); display: flex; align-items: center; gap: 8px; padding: 0 11px; font-weight: 700; }
+.quiet-badge { border-radius: 999px; background: var(--peach); color: #624c3e; padding: 6px 9px; font-size: 11px; font-weight: 700; }
+.notification-error { margin: 12px 0 0; border-radius: 10px; background: color-mix(in srgb, var(--peach) 45%, var(--surface)); color: #624c3e; padding: 9px 10px; font-size: 12px; }
+.quiet-hours { margin-top: 18px; }
+
+@media (max-width: 680px) {
+  .focus-layout { grid-template-columns: 1fr; }
+  .focus-card { min-height: 520px; padding: 16px; }
+  .timer-ring { width: 238px; height: 238px; }
+  .timer-ring strong { font-size: 48px; }
+  .focus-settings { min-height: 0; }
+}
+
 @media (max-width: 680px) {
   .routine-toolbar { align-items: stretch; flex-direction: column; gap: 10px; }
   .day-type-tabs { overflow-x: auto; }
