@@ -96,7 +96,18 @@ export function TodayPage() {
 
   const handleTimelineDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault()
-    if (!draggingId || !timelineRef.current) return
+    if (!timelineRef.current) return
+    const todoId = event.dataTransfer.getData('application/x-dailybloom-todo')
+    if (todoId) {
+      const bounds = timelineRef.current.getBoundingClientRect()
+      const ratio = (event.clientY - bounds.top) / bounds.height
+      const target = Math.round((360 + ratio * 1080) / 5) * 5
+      void db.todos.get(todoId).then((todo) => {
+        if (todo) void db.todos.put({ ...todo, time: minutesToTime(target), date: toLocalDateKey(today) })
+      })
+      return
+    }
+    if (!draggingId) return
     const bounds = timelineRef.current.getBoundingClientRect()
     const ratio = (event.clientY - bounds.top) / bounds.height
     const occurrence = occurrences.find((item) => item.id === draggingId)

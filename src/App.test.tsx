@@ -27,7 +27,7 @@ describe('DayBloom Phase 1 shell', () => {
     expect(screen.getByText('A calm day starts with a plan')).toBeInTheDocument()
   })
 
-  it('renders a placeholder for future feature routes', () => {
+  it('renders feature routes', () => {
     window.history.pushState({}, '', '/habits')
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Habits' })).toBeInTheDocument()

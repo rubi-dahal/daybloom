@@ -5,6 +5,8 @@ import { TodayPage } from './features/dashboard/TodayPage'
 import { db } from './db/database'
 import { useAppStore } from './store/appStore'
 import { RoutinePage } from './features/routine/RoutinePage'
+import { HabitsPage } from './features/habits/HabitsPage'
+import { TodosPage } from './features/todos/TodosPage'
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -44,8 +46,8 @@ function App() {
         <Route element={<AppLayout />}>
           <Route index element={<TodayPage />} />
           <Route path="routine" element={<RoutinePage />} />
-          <Route path="habits" element={<PlaceholderPage title="Habits" />} />
-          <Route path="todos" element={<PlaceholderPage title="To-dos" />} />
+          <Route path="habits" element={<HabitsPage />} />
+          <Route path="todos" element={<TodosPage />} />
           <Route path="focus" element={<PlaceholderPage title="Focus mode" />} />
           <Route path="goals" element={<PlaceholderPage title="Goals & exams" />} />
           <Route path="*" element={<TodayPage />} />
