@@ -23,6 +23,8 @@ export interface DayType {
   id: string
   name: 'College' | 'Holiday' | 'Exam' | 'Custom'
   color: string
+  title?: string
+  routineItemIds?: string[]
 }
 
 export interface Occurrence {

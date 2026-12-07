@@ -29,6 +29,9 @@ export class DayBloomDatabase extends Dexie {
       checkIns: 'id, date',
       settings: 'id',
     })
+    this.version(2).stores({
+      dayTypes: 'id, name',
+    })
   }
 }
 

@@ -113,3 +113,71 @@ h1, h2, h3 { font-family: Nunito, sans-serif; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+.routine-page { max-width: 1320px; }
+.routine-add { background: var(--lavender); color: #2e2a3b; }
+.routine-toolbar { min-height: 72px; margin-bottom: 18px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
+.day-type-tabs, .segmented, .repeat-options, .weekday-picker { display: flex; align-items: center; gap: 6px; }
+.day-type-tabs button, .segmented button, .repeat-options button, .weekday-picker button { min-height: 38px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); padding: 0 12px; font-weight: 700; }
+.day-type-tabs button.selected, .segmented button.selected, .repeat-options button.selected, .weekday-picker button.selected { background: var(--lavender); color: #2e2a3b; }
+.view-actions { display: flex; align-items: center; gap: 8px; }
+.segmented { padding: 4px; background: var(--surface-strong); border-radius: 13px; }
+.segmented button { height: 36px; padding-inline: 10px; }
+.overlap-warning { margin: 0 0 14px; border: 1px solid #ffd3ba; border-radius: 12px; background: color-mix(in srgb, var(--peach) 32%, var(--surface)); color: #624c3e; padding: 10px 14px; font-size: 13px; }
+.week-card { overflow: hidden; }
+.week-header { height: 70px; display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.week-header > div { display: flex; flex-direction: column; align-items: center; }
+.week-header strong { font-family: Nunito, sans-serif; }
+.week-header span { color: var(--muted); font-size: 12px; }
+.week-header .icon-button { width: 38px; height: 38px; font-size: 24px; }
+.week-grid { min-height: 430px; display: grid; grid-template-columns: repeat(7, minmax(110px, 1fr)); overflow-x: auto; }
+.week-day { min-width: 110px; border-right: 1px solid var(--border); padding: 12px 8px; }
+.week-day:last-child { border-right: 0; }
+.week-day-heading { height: 44px; display: flex; flex-direction: column; align-items: center; color: var(--muted); }
+.week-day-heading strong { color: var(--text); font-size: 18px; }
+.week-blocks { display: flex; flex-direction: column; gap: 7px; }
+.routine-block { --block-color: var(--lavender); position: relative; width: 100%; min-height: 64px; border: 0; border-left: 4px solid var(--block-color); border-radius: 10px; background: color-mix(in srgb, var(--block-color) 48%, var(--surface)); color: var(--text); padding: 9px 8px; display: flex; flex-direction: column; text-align: left; overflow: hidden; }
+.routine-block strong { font-size: 12px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.routine-block span { margin-top: 4px; color: var(--muted); font-size: 10px; }
+.routine-block.overlap { outline: 2px solid #e59a73; outline-offset: 1px; }
+.routine-list { display: flex; flex-direction: column; gap: 10px; }
+.routine-empty { min-height: 310px; }
+.routine-row { min-height: 74px; display: grid; grid-template-columns: 6px 1fr 42px 42px; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; overflow: hidden; }
+.category-bar { height: 44px; border-radius: 6px; }
+.routine-row-main { height: 58px; border: 0; background: transparent; color: var(--text); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.routine-row-main strong { font-size: 14px; }
+.routine-row-main span { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.saved-types { margin-top: 14px; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.saved-types button { border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); padding: 7px 10px; }
+.modal-backdrop { position: fixed; z-index: 40; inset: 0; background: rgba(46,42,59,.28); backdrop-filter: blur(5px); display: grid; place-items: center; padding: 20px; }
+.routine-modal { width: min(560px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; padding: 22px; box-shadow: 0 24px 70px rgba(46,42,59,.2); }
+.modal-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.modal-heading h2 { margin: 0; }
+.routine-modal label { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.routine-modal input, .routine-modal select, .routine-modal textarea { width: 100%; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-strong); color: var(--text); padding: 10px 11px; outline: none; }
+.routine-modal input:focus, .routine-modal select:focus, .routine-modal textarea:focus { border-color: #9b84df; box-shadow: 0 0 0 3px rgba(201,184,255,.22); }
+.routine-modal textarea { min-height: 72px; resize: vertical; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.repeat-section { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 14px 0; margin-bottom: 12px; }
+.repeat-section > strong { display: block; margin-bottom: 8px; }
+.repeat-options { margin-bottom: 10px; }
+.repeat-options button { border: 1px solid var(--border); }
+.weekday-picker button { width: 52px; height: 34px; min-height: 34px; padding: 0; border: 1px solid var(--border); }
+.routine-modal .inline-field { width: 180px; flex-direction: row; align-items: center; }
+.routine-modal .inline-field input { width: 70px; }
+.modal-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.modal-actions .primary-button { background: var(--lavender); color: #2e2a3b; }
+.danger-button { height: 44px; margin-right: auto; border: 0; border-radius: 12px; background: #ffe3e3; color: #9b3f3f; padding: 0 13px; font-weight: 700; }
+
+@media (max-width: 680px) {
+  .routine-toolbar { align-items: stretch; flex-direction: column; gap: 10px; }
+  .day-type-tabs { overflow-x: auto; }
+  .day-type-tabs button { flex: 1 0 auto; }
+  .view-actions { justify-content: space-between; }
+  .week-grid { grid-template-columns: repeat(7, 116px); }
+  .routine-modal { max-height: calc(100vh - 20px); padding: 16px; }
+  .form-grid { grid-template-columns: 1fr 1fr; }
+  .repeat-options { overflow-x: auto; }
+  .weekday-picker { overflow-x: auto; }
+  .saved-types { align-items: flex-start; flex-wrap: wrap; }
+}

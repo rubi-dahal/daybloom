@@ -4,6 +4,7 @@ import { AppLayout } from './components/AppLayout'
 import { TodayPage } from './features/dashboard/TodayPage'
 import { db } from './db/database'
 import { useAppStore } from './store/appStore'
+import { RoutinePage } from './features/routine/RoutinePage'
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -42,7 +43,7 @@ function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<TodayPage />} />
-          <Route path="routine" element={<PlaceholderPage title="Routine builder" />} />
+          <Route path="routine" element={<RoutinePage />} />
           <Route path="habits" element={<PlaceholderPage title="Habits" />} />
           <Route path="todos" element={<PlaceholderPage title="To-dos" />} />
           <Route path="focus" element={<PlaceholderPage title="Focus mode" />} />
