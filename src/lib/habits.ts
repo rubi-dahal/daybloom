@@ -1,49 +1,128 @@
-import { subDays } from 'date-fns'
-import type { Habit, HabitLog } from '../types/models'
+import type { DateKey, Habit, HabitLog } from '../types/models'
+import { addDaysKey, dateRange, weekdayOf, weekStartKey } from './dates'
 
-export function isHabitComplete(habit: Habit, value: number): boolean {
-  return value >= habit.target
+export function habitLogId(habitId: string, date: DateKey): string {
+  return `${habitId}@${date}`
 }
 
-export function calculateStreak(habit: Habit, logs: HabitLog[], today = new Date()): { current: number; best: number } {
-  const relevant = logs
-    .filter((log) => log.habitId === habit.id)
-    .sort((a, b) => b.date.localeCompare(a.date))
+export function isHabitComplete(habit: Pick<Habit, 'target'>, value: number): boolean {
+  return value >= Math.max(1, habit.target)
+}
 
-  const values = new Map(relevant.map((log) => [log.date, log]))
-  const localKey = (date: Date) => {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const day = String(date.getDate()).padStart(2, '0')
-    return `${year}-${month}-${day}`
-  }
+/** Daily habits are scheduled on their weekdays; weekly habits on any day. */
+export function isScheduledDay(habit: Habit, date: DateKey): boolean {
+  if (date < habit.startDate) return false
+  if (habit.frequency === 'weekly') return true
+  return habit.weekdays.includes(weekdayOf(date))
+}
 
-  let cursor = today
-  const todayKey = localKey(cursor)
-  const todayLog = values.get(todayKey)
-  if (!todayLog?.completed && habit.restDayEnabled && today.getDay() === habit.restWeekday) cursor = subDays(cursor, 1)
-  else if (!todayLog?.completed) cursor = subDays(cursor, 1)
+export function logValueMap(habit: Habit, logs: HabitLog[]): Map<DateKey, number> {
+  const map = new Map<DateKey, number>()
+  for (const log of logs) if (log.habitId === habit.id) map.set(log.date, log.value)
+  return map
+}
 
-  let current = 0
-  for (let i = 0; i < 3660; i += 1) {
-    const key = localKey(cursor)
-    const log = values.get(key)
-    if (log?.completed) current += 1
-    else if (habit.restDayEnabled && cursor.getDay() === habit.restWeekday) {
-      // Rest day preserves the streak.
-    } else break
-    cursor = subDays(cursor, 1)
-  }
+export interface StreakResult {
+  current: number
+  best: number
+  unit: 'days' | 'weeks'
+  /** Dates forgiven as rest days. */
+  restDays: DateKey[]
+}
 
-  const uniqueDates = [...new Set(relevant.map((log) => log.date))].sort()
-  let best = 0
+/**
+ * Streaks count only scheduled days. Today never breaks a streak: it joins
+ * the streak once complete and is ignored until it ends. With `restDay` on,
+ * the first missed scheduled day of each week is forgiven.
+ */
+export function calculateStreak(habit: Habit, logs: HabitLog[], today: DateKey, weekStartsOn = 0): StreakResult {
+  const values = logValueMap(habit, logs)
+  if (habit.frequency === 'weekly') return weeklyStreak(habit, values, today, weekStartsOn)
+
   let run = 0
-  for (const date of uniqueDates) {
-    const log = values.get(date)
-    if (log?.completed) {
+  let best = 0
+  const restUsed = new Set<DateKey>()
+  const restDays: DateKey[] = []
+  if (habit.startDate > today) return { current: 0, best: 0, unit: 'days', restDays }
+
+  for (const date of dateRange(habit.startDate, today)) {
+    if (!isScheduledDay(habit, date)) continue
+    const complete = isHabitComplete(habit, values.get(date) ?? 0)
+    if (complete) {
       run += 1
       best = Math.max(best, run)
-    } else run = 0
+      continue
+    }
+    if (date === today) continue
+    const week = weekStartKey(date, weekStartsOn)
+    if (habit.restDay && !restUsed.has(week)) {
+      restUsed.add(week)
+      restDays.push(date)
+      continue
+    }
+    run = 0
   }
-  return { current, best }
+  return { current: run, best, unit: 'days', restDays }
+}
+
+function weeklyStreak(habit: Habit, values: Map<DateKey, number>, today: DateKey, weekStartsOn: number): StreakResult {
+  const firstWeek = weekStartKey(habit.startDate, weekStartsOn)
+  const thisWeek = weekStartKey(today, weekStartsOn)
+  let run = 0
+  let best = 0
+  let week = firstWeek
+  let guard = 0
+  while (week <= thisWeek && guard < 600) {
+    const days = dateRange(week, addDaysKey(week, 6)).filter((date) => date <= today)
+    const count = days.filter((date) => isHabitComplete(habit, values.get(date) ?? 0)).length
+    const met = count >= Math.max(1, habit.timesPerWeek)
+    if (met) {
+      run += 1
+      best = Math.max(best, run)
+    } else if (week !== thisWeek) {
+      run = 0
+    }
+    week = addDaysKey(week, 7)
+    guard += 1
+  }
+  return { current: run, best, unit: 'weeks', restDays: [] }
+}
+
+/** Completed days so far in the week containing `date`. */
+export function weekProgress(habit: Habit, logs: HabitLog[], date: DateKey, weekStartsOn = 0): { done: number; target: number } {
+  const values = logValueMap(habit, logs)
+  const start = weekStartKey(date, weekStartsOn)
+  const done = dateRange(start, addDaysKey(start, 6)).filter((day) => isHabitComplete(habit, values.get(day) ?? 0)).length
+  return { done, target: habit.frequency === 'weekly' ? habit.timesPerWeek : habit.weekdays.length }
+}
+
+/**
+ * Share of scheduled habits completed per day, 0–1, or null when nothing was
+ * scheduled that day. Used by the yearly heatmap.
+ */
+export function dailyCompletion(habits: Habit[], logs: HabitLog[], dates: DateKey[]): Map<DateKey, number | null> {
+  const maps = habits.map((habit) => ({ habit, values: logValueMap(habit, logs) }))
+  const result = new Map<DateKey, number | null>()
+  for (const date of dates) {
+    const scheduled = maps.filter(({ habit }) => (habit.frequency === 'weekly' ? date >= habit.startDate : isScheduledDay(habit, date)))
+    if (scheduled.length === 0) {
+      result.set(date, null)
+      continue
+    }
+    const done = scheduled.filter(({ habit, values }) => isHabitComplete(habit, values.get(date) ?? 0)).length
+    result.set(date, done / scheduled.length)
+  }
+  return result
+}
+
+export function habitTargetLabel(habit: Habit): string {
+  const amount = habit.kind === 'yes-no'
+    ? ''
+    : habit.kind === 'duration'
+      ? `${habit.target} min`
+      : `${habit.target}${habit.unit ? ` ${habit.unit}` : ''}`
+  const cadence = habit.frequency === 'weekly'
+    ? `${habit.timesPerWeek}× a week`
+    : habit.weekdays.length === 7 ? 'every day' : `${habit.weekdays.length} days a week`
+  return amount ? `${amount}, ${cadence}` : cadence
 }

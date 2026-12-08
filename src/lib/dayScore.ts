@@ -1,26 +1,31 @@
-import type { Occurrence, Priority } from '../types/models'
+import type { Occurrence, OccurrenceStatus, Priority } from '../types/models'
 
-const weights: Record<Priority, number> = { high: 3, medium: 2, low: 1 }
+export const PRIORITY_WEIGHT: Record<Priority, number> = { high: 3, medium: 2, low: 1 }
+export const STATUS_VALUE: Record<OccurrenceStatus, number> = { done: 1, partly: 0.5, skipped: 0, planned: 0 }
 
-export function calculateDayScore(occurrences: Occurrence[]): number | null {
-  if (occurrences.length === 0) return null
-  const scheduled = occurrences.reduce((total, item) => total + weights[item.priority], 0)
-  const completed = occurrences.reduce((total, item) => {
-    if (item.status === 'done') return total + weights[item.priority]
-    if (item.status === 'partly') return total + weights[item.priority] * 0.5
-    return total
-  }, 0)
-  return Math.round((completed / scheduled) * 100)
+type Scorable = Pick<Occurrence, 'priority' | 'status' | 'cancelled'>
+
+export function scheduledWeight(occurrences: Scorable[]): number {
+  return occurrences.filter((item) => !item.cancelled).reduce((total, item) => total + PRIORITY_WEIGHT[item.priority], 0)
 }
 
-export function timeToMinutes(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number)
-  return hours * 60 + minutes
+export function completedWeight(occurrences: Scorable[]): number {
+  return occurrences
+    .filter((item) => !item.cancelled)
+    .reduce((total, item) => total + PRIORITY_WEIGHT[item.priority] * STATUS_VALUE[item.status], 0)
 }
 
-export function minutesToTime(minutes: number): string {
-  const normalized = ((minutes % 1440) + 1440) % 1440
-  const hours = Math.floor(normalized / 60)
-  const mins = normalized % 60
-  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`
+/**
+ * Day score = completed weight / scheduled weight, as a whole percentage.
+ * Returns null when nothing is scheduled: no score is shown then.
+ */
+export function calculateDayScore(occurrences: Scorable[]): number | null {
+  const scheduled = scheduledWeight(occurrences)
+  if (scheduled === 0) return null
+  return Math.round((completedWeight(occurrences) / scheduled) * 100)
+}
+
+/** A day counts as tracked once anything on it has been marked. */
+export function isTracked(occurrences: Scorable[]): boolean {
+  return occurrences.some((item) => !item.cancelled && item.status !== 'planned')
 }
