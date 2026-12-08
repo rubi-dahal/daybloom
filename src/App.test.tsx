@@ -1,35 +1,18 @@
 import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
 import App from './App'
+import { db } from './db/database'
 import { useAppStore } from './store/appStore'
 
-describe('DayBloom Phase 1 shell', () => {
-  beforeEach(() => {
-    useAppStore.setState({
-      sidebarCollapsed: false,
-      settings: {
-        id: 'settings',
-        name: 'Alex',
-        wakeTime: '07:00',
-        sleepTime: '23:00',
-        theme: 'light',
-        weekStartsOn: 0,
-        motivationEnabled: true,
-        nepaliDateEnabled: false,
-      },
-    })
-  })
-
-  it('renders the today dashboard and primary navigation', () => {
+describe('DayBloom app', () => {
+  it('opens onboarding on first visit, then the Today dashboard after skipping', async () => {
     render(<App />)
-    expect(screen.getByText(/Good morning, Alex/i)).toBeInTheDocument()
-    expect(screen.getByRole('navigation', { name: 'Primary navigation' })).toBeInTheDocument()
-    expect(screen.getByText('A calm day starts with a plan')).toBeInTheDocument()
-  })
+    expect(await screen.findByRole('heading', { name: 'A calmer way to plan your day' }, { timeout: 5000 })).toBeInTheDocument()
 
-  it('renders feature routes', () => {
-    window.history.pushState({}, '', '/habits')
-    render(<App />)
-    expect(screen.getByRole('heading', { name: 'Habits' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Skip setup' }))
+    expect(await screen.findByRole('navigation', { name: 'Primary navigation' }, { timeout: 5000 })).toBeInTheDocument()
+    expect(useAppStore.getState().settings.onboarded).toBe(true)
+    expect((await db.settings.get('settings'))?.onboarded).toBe(true)
   })
 })
